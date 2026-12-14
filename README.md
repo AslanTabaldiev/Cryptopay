@@ -33,6 +33,8 @@
 | 4 | [Диаграмма классов](docs/04-class.md) | Гексагональная архитектура: домен, порты, сервисы, адаптеры |
 | 5 | [Диаграмма состояний](docs/05-state.md) | Жизненный цикл счёта |
 | 6 | [SOLID](docs/06-solid.md) | Где применяется каждый принцип и какие паттерны использованы |
+| 7 | [Стратегия тестирования](docs/07-test-strategy.md) | Уровни тестирования, подход к E2E с Selenium, окружение, критерии, риски |
+| 8 | [Тест-кейсы](docs/08-test-cases.md) | 18 E2E тест-кейсов и матрица покрытия диаграмм последовательности |
 
 Все диаграммы написаны на Mermaid, и GitHub отрисовывает их автоматически.
 В VS Code для этого нужно расширение *Markdown Preview Mermaid Support*.
@@ -40,7 +42,7 @@
 ## Структура проекта
 
 ```
-backend/app/            сервер на FastAPI, 10 файлов
+backend/app/            сервер на FastAPI, 11 файлов
   models.py             счёт Invoice, статусы, бизнес-ошибки
   blockchain.py         чтение сети Ethereum (интерфейс + JSON-RPC)
   database.py           хранение счетов (интерфейс + SQLAlchemy)
@@ -51,7 +53,9 @@ backend/app/            сервер на FastAPI, 10 файлов
   main.py               сборка всех частей и запуск
   config.py             настройки из переменных окружения
   shop.py               демо-магазин «Кофейня»: заказы и приём вебхука
-backend/tests/          тесты (48 штук) и заменители fakes.py
+  simulator.py          тестовый режим для E2E: симулятор блокчейна и «машина времени»
+backend/tests/          модульные и API-тесты (52 штуки) и заменители fakes.py
+e2e/                    E2E-тесты на Selenium: Page Object, фейковый кошелёк, 20 тестов
 frontend/               сайт на React: главная, кабинет, страница оплаты
 docs/                   требования и UML-диаграммы
 Dockerfile              сборка сайта и API в один контейнер
@@ -107,9 +111,29 @@ npm run dev
 ```
 
 ```bash
-# тесты
+# модульные и API-тесты
 cd backend && .venv/bin/python -m pytest -q
 ```
+
+### E2E-тесты (Selenium)
+
+Тесты открывают сайт в Chrome и проходят сценарии диаграмм последовательности
+целиком: корзина → оплата → подтверждения → вебхук → заказ оплачен. Сервер они
+поднимают сами в тестовом режиме: вместо MetaMask в браузере фейковый кошелёк
+(стандарт EIP-1193), вместо Sepolia — симулятор блокчейна. Подробности — в
+[стратегии тестирования](docs/07-test-strategy.md).
+
+Нужен Google Chrome. Драйвер Selenium скачает сам.
+
+```bash
+cd frontend && npm run build                                   # тесты используют собранный сайт
+cd ../backend && .venv/bin/pip install -r ../e2e/requirements.txt
+cd ../e2e && ../backend/.venv/bin/python -m pytest             # 20 тестов, ≈ 40 секунд
+E2E_HEADLESS=0 ../backend/.venv/bin/python -m pytest -k tc08   # смотреть главный сценарий в окне
+E2E_BASE_URL=https://cryptopay-lw6t.onrender.com ../backend/.venv/bin/python -m pytest   # smoke против Render
+```
+
+При падении скриншот и лог сервера сохраняются в `e2e/artifacts/`.
 
 Если выполнить `npm run build` во `frontend`, бэкенд сам отдаёт собранный сайт
 на http://localhost:8000. Так же он работает и на Render.
@@ -148,12 +172,12 @@ cd backend && .venv/bin/python -m pytest -q
 
 ```mermaid
 flowchart LR
-    Dev([git push в main]) --> GH[GitHub Actions<br/>тесты бэкенда + сборка фронтенда]
+    Dev([git push в main]) --> GH[GitHub Actions<br/>тесты бэкенда + сборка фронтенда<br/>+ E2E на Selenium]
     GH -- проверки прошли --> Render[Render<br/>сборка Docker-образа и деплой]
     GH -- ошибка --> Stop[деплоя нет,<br/>работает прежняя версия]
 ```
 
-- **CI** (`.github/workflows/ci.yml`): при каждом push и pull request запускаются тесты (`pytest`) и сборка React.
+- **CI** (`.github/workflows/ci.yml`): при каждом push и pull request запускаются тесты (`pytest`), сборка React и E2E-тесты Selenium в headless Chrome.
 - **CD** (`render.yaml`, `autoDeployTrigger: checksPass`): Render автоматически деплоит ветку `main`, но только после успешного CI.
 
 ## Сценарий демонстрации

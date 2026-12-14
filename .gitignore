@@ -17,3 +17,6 @@ dist/
 .DS_Store
 .vscode/
 .claude/
+
+# e2e
+e2e/artifacts/

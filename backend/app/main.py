@@ -8,7 +8,9 @@ from __future__ import annotations
 import logging
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
+from typing import Callable
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -28,9 +30,11 @@ from app.notifications import (
     TimelineNotifier,
     WebhookNotifier,
 )
-from app.payments import InvoiceService, PaymentService, PaymentValidator
+from app.payments import InvoiceService, PaymentService, PaymentValidator, utc_now
 from app.shop import DemoShop, ShopRepository, SqlShopRepository
 from app.shop import router as shop_router
+from app.simulator import SimulatedBlockchain, SimulatedClock
+from app.simulator import router as simulator_router
 from app.watcher import PaymentWatcher
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -48,16 +52,23 @@ class Services:
     guard: ApiKeyGuard
     timeline: TimelineRepository
     shop: DemoShop
+    chain: BlockchainGateway
+    clock: Callable[[], datetime]
 
     @classmethod
     def build(cls, settings: Settings, *, repo: InvoiceRepository | None = None,
               chain: BlockchainGateway | None = None, notifier: PaymentNotifier | None = None,
-              timeline: TimelineRepository | None = None, shop_orders: ShopRepository | None = None) -> "Services":
+              timeline: TimelineRepository | None = None, shop_orders: ShopRepository | None = None,
+              clock: Callable[[], datetime] | None = None) -> "Services":
         engine = make_engine(settings.database_url) if None in (repo, timeline, shop_orders) else None
         repo = repo or SqlInvoiceRepository(engine)
         timeline = timeline or SqlTimelineRepository(engine)
         shop_orders = shop_orders or SqlShopRepository(engine)
+        if settings.simulated:
+            chain = chain or SimulatedBlockchain(settings.chain_id, settings.sim_block_seconds)
+            clock = clock or SimulatedClock()
         chain = chain or EthereumRpcGateway(settings.rpc_url)
+        clock = clock or utc_now
 
         # Кто узнаёт о событиях счёта (паттерн «Наблюдатель»).
         notifiers: list[PaymentNotifier] = [LoggingNotifier(), TimelineNotifier(timeline)]
@@ -72,14 +83,16 @@ class Services:
         notifier = CompositeNotifier(notifiers)
 
         invoices = InvoiceService(repo, notifier, recipient=settings.merchant_address,
-                                  chain_id=settings.chain_id, default_ttl_minutes=settings.default_ttl_minutes)
+                                  chain_id=settings.chain_id, default_ttl_minutes=settings.default_ttl_minutes,
+                                  clock=clock)
         payments = PaymentService(repo, chain, PaymentValidator(), notifier,
                                   required_confirmations=settings.required_confirmations,
-                                  tx_not_found_timeout_minutes=settings.tx_not_found_timeout_minutes)
+                                  tx_not_found_timeout_minutes=settings.tx_not_found_timeout_minutes,
+                                  clock=clock)
         watcher = PaymentWatcher(invoices, payments, settings.poll_interval_seconds)
         guard = ApiKeyGuard(settings.api_key, settings.api_key_required)
-        shop = DemoShop(shop_orders, invoices, settings.webhook_secret)
-        return cls(settings, invoices, payments, watcher, guard, timeline, shop)
+        shop = DemoShop(shop_orders, invoices, settings.webhook_secret, clock=clock)
+        return cls(settings, invoices, payments, watcher, guard, timeline, shop, chain, clock)
 
 
 # Какой HTTP-код вернуть для какой ошибки (проверяются по порядку).
@@ -133,6 +146,10 @@ def create_app(services: Services | None = None) -> FastAPI:
 
     app.include_router(router)
     app.include_router(shop_router)
+    if services.settings.simulated:
+        logging.getLogger("cryptopay").warning("ТЕСТОВЫЙ РЕЖИМ: симулятор блокчейна вместо %s",
+                                               services.settings.network_name)
+        app.include_router(simulator_router)
     serve_frontend(app, services.settings.static_dir)
     return app
 
