@@ -46,6 +46,12 @@ class Settings:
     cors_origins: list[str] = field(default_factory=lambda: ["http://localhost:5173"])
     run_watcher: bool = True
     static_dir: str | None = None  # папка с собранным сайтом (frontend/dist)
+    chain_mode: str = "rpc"  # rpc — сеть через RPC_URL; simulated — симулятор для E2E-тестов
+    sim_block_seconds: float = 1.0
+
+    @property
+    def simulated(self) -> bool:
+        return self.chain_mode == "simulated"
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -82,4 +88,6 @@ class Settings:
             cors_origins=[o.strip() for o in env("CORS_ORIGINS", "http://localhost:5173").split(",") if o.strip()],
             run_watcher=env("RUN_WATCHER", "true").lower() == "true",
             static_dir=env("STATIC_DIR") or (str(dist) if (dist / "index.html").exists() else None),
+            chain_mode=env("CHAIN_MODE", cls.chain_mode).strip().lower(),
+            sim_block_seconds=float(env("SIM_BLOCK_SECONDS", cls.sim_block_seconds)),
         )
