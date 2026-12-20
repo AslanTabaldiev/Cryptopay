@@ -20,7 +20,7 @@
 
 ```mermaid
 flowchart TB
-    E2E["<b>E2E (Selenium)</b> — 20 тестов<br/>браузер → сайт → API → симулятор блокчейна<br/><i>e2e/</i>"]
+    E2E["<b>E2E (Selenium)</b> — 21 тест<br/>браузер → сайт → API → симулятор блокчейна<br/><i>e2e/</i>"]
     API["<b>API / интеграционные</b><br/>FastAPI TestClient + SQLite<br/><i>backend/tests/test_api.py, test_shop_*.py</i>"]
     UNIT["<b>Модульные (unit)</b><br/>сервисы, правила проверки, состояния счёта<br/><i>backend/tests/test_payment_service.py, test_invoice_state.py</i>"]
     E2E --> API --> UNIT
@@ -143,8 +143,20 @@ flowchart LR
 ```bash
 cd frontend && npm ci && npm run build      # собрать сайт
 cd ../backend && .venv/bin/pip install -r ../e2e/requirements.txt
-cd ../e2e && ../backend/.venv/bin/python -m pytest          # все 20 тестов
+cd ../e2e && ../backend/.venv/bin/python -m pytest          # все 21 тест
 ../backend/.venv/bin/python -m pytest -m smoke              # только smoke
 E2E_HEADLESS=0 ../backend/.venv/bin/python -m pytest -k tc08   # посмотреть главный сценарий в окне браузера
 E2E_BASE_URL=https://cryptopay-lw6t.onrender.com ../backend/.venv/bin/python -m pytest   # smoke против Render
 ```
+
+## 7.9 Отчётность
+
+| Что | Где | Как обновляется |
+|---|---|---|
+| Страница **«Тесты»** на сайте: статистика, главный сценарий TC-08 по шагам со скриншотами, все тест-кейсы со скриншотами | https://cryptopay-lw6t.onrender.com/tests | `e2e/make_report.py` пишет `frontend/public/test-report/`, после push Render публикует сайт |
+| Отчёт в документации | [09-test-report.md](09-test-report.md) | тот же скрипт |
+| Прогоны на каждый push | GitHub Actions, job `E2E tests (Selenium)` | автоматически; при падении скриншоты и лог сервера сохраняются как артефакт `e2e-artifacts` |
+| Скриншот и лог при локальном падении | `e2e/artifacts/` | автоматически |
+
+Скриншоты шагов делает фикстура `snap("подпись")`: тест вызывает её в ключевых точках
+сценария. Если тест не делал скриншотов, сохраняется итоговое состояние страницы.

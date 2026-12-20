@@ -2,11 +2,16 @@
 
 E2E_BASE_URL — запуск smoke-тестов против задеплоенного сайта.
 E2E_HEADLESS=0 — показать окно браузера.
+E2E_REPORT_DIR — папка для отчёта: результаты (e2e.json) и скриншоты шагов.
 """
 
 from __future__ import annotations
 
+import inspect
+import json
 import os
+import platform
+import re
 import socket
 import subprocess
 import sys
@@ -26,6 +31,8 @@ FAKE_WALLET_JS = (E2E_DIR / "fake_wallet.js").read_text(encoding="utf-8")
 
 REMOTE_URL = os.environ.get("E2E_BASE_URL", "").rstrip("/")
 HEADLESS = os.environ.get("E2E_HEADLESS", "1") != "0"
+REPORT_DIR = Path(os.environ["E2E_REPORT_DIR"]).resolve() if os.environ.get("E2E_REPORT_DIR") else None
+REPORT: dict = {"tests": [], "environment": {}}
 
 MERCHANT = "0x1111111111111111111111111111111111111111"
 REQUIRED_CONFIRMATIONS = 2
@@ -42,12 +49,50 @@ def pytest_collection_modifyitems(config, items):
             item.add_marker(skip)
 
 
+def _first_paragraph(text: str | None) -> str:
+    paragraph = inspect.cleandoc(text or "").split("\n\n")[0]
+    return " ".join(line.strip() for line in paragraph.splitlines()).rstrip(".")
+
+
+def _error_text(report) -> str:
+    crash = getattr(report.longrepr, "reprcrash", None)
+    text = crash.message if crash else str(report.longrepr)
+    return text.split("\n")[0][:300]
+
+
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item, call):
-    """Результат теста нужен фикстуре driver для скриншота при падении."""
+    """Результат теста нужен фикстуре driver для скриншота при падении и отчёту."""
     outcome = yield
     report = outcome.get_result()
     setattr(item, f"rep_{report.when}", report)
+    if REPORT_DIR is None:
+        return
+    if report.when == "call" or (report.when == "setup" and not report.passed):
+        title = _first_paragraph(item.function.__doc__)
+        match = re.match(r"(TC-\d+)\.\s*(.*)", title)
+        REPORT["tests"].append({
+            "id": match.group(1) if match else item.name,
+            "title": match.group(2) if match else title,
+            "name": item.name,
+            "param": f"ввод: {next(iter(item.callspec.params.values()))}" if hasattr(item, "callspec") else None,
+            "group": _first_paragraph(item.module.__doc__),
+            "file": item.module.__name__.split(".")[-1] + ".py",
+            "outcome": "skipped" if report.skipped else report.outcome,
+            "duration": round(report.duration, 2),
+            "error": _error_text(report) if report.failed else None,
+            "screenshots": getattr(item, "screenshots", []),
+        })
+
+
+def pytest_sessionfinish(session, exitstatus):
+    if REPORT_DIR is None:
+        return
+    REPORT_DIR.mkdir(parents=True, exist_ok=True)
+    REPORT["environment"].update({"os": f"{platform.system()} {platform.release()}",
+                                  "python": platform.python_version(),
+                                  "base_url": REMOTE_URL or "локальный сервер, CHAIN_MODE=simulated"})
+    (REPORT_DIR / "e2e.json").write_text(json.dumps(REPORT, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 # ================================================================ сервер
@@ -179,10 +224,42 @@ def driver(request, base_url):
     if request.node.get_closest_marker("no_wallet") is None:
         browser.execute_cdp_cmd("Page.addScriptToEvaluateOnNewDocument", {"source": FAKE_WALLET_JS})
 
+    REPORT["environment"].setdefault("browser", f"Chrome {browser.capabilities.get('browserVersion', '')}"
+                                     + (" (headless)" if HEADLESS else ""))
+    request.node.screenshots = []
     yield browser
 
     report = getattr(request.node, "rep_call", None)
     if report is not None and report.failed:
         ARTIFACTS.mkdir(exist_ok=True)
         browser.save_screenshot(str(ARTIFACTS / f"{request.node.name}.png"))
+    if REPORT_DIR is not None and report is not None and not request.node.screenshots:
+        caption = "Ошибка: состояние страницы при падении" if report.failed else "Итоговое состояние страницы"
+        _save_snap(browser, request.node, caption)
     browser.quit()
+
+
+def _save_snap(browser, node, caption: str) -> None:
+    folder = REPORT_DIR / "screenshots"
+    folder.mkdir(parents=True, exist_ok=True)
+    safe = re.sub(r"[^a-z0-9_]+", "-", node.name.lower()).strip("-")
+    file = f"{safe}-{len(node.screenshots) + 1}.png"
+    browser.save_screenshot(str(folder / file))
+    node.screenshots.append({"file": f"screenshots/{file}", "caption": caption})
+
+
+@pytest.fixture
+def snap(request, driver):
+    """Скриншот шага для отчёта: snap("Корзина собрана", scroll_to=".cart")."""
+
+    def take(caption: str, scroll_to: str | None = None) -> None:
+        if REPORT_DIR is None:
+            return
+        if scroll_to:
+            driver.execute_script("document.querySelector(arguments[0])?.scrollIntoView({block: 'center'})",
+                                  scroll_to)
+        else:
+            driver.execute_script("window.scrollTo(0, 0)")
+        _save_snap(driver, request.node, caption)
+
+    return take

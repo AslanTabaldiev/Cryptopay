@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { api, BASE_URL } from "../lib/api.js";
 import { useConfig } from "../lib/useConfig.js";
+import { useTestReport } from "../lib/testReport.js";
 import { METAMASK_DOWNLOAD_URL } from "../lib/wallet.js";
 
 const FAUCET_URL = "https://cloud.google.com/application/web3/faucet/ethereum/sepolia";
@@ -22,6 +23,28 @@ function StatusStrip({ config }) {
       <li>{config?.required_confirmations ?? 2} подтверждения</li>
       <li>API-ключ: {config ? (config.auth_required ? "включён" : "выключен") : "…"}</li>
     </ul>
+  );
+}
+
+function QualityCard() {
+  const { report } = useTestReport();
+  if (!report) return null;
+  const { e2e, backend } = report;
+  return (
+    <section className="section">
+      <h2 className="section-title">Проверено автотестами</h2>
+      <Link to="/tests" className="card role-card quality-card">
+        <div>
+          <h3>Selenium проходит весь путь оплаты в браузере</h3>
+          <p className="muted">Корзина → счёт → оплата → подтверждения → вебхук. Пошаговые скриншоты прогона от {report.generated_at.split(" ")[0]}.</p>
+          <span className="role-cta">Смотреть отчёт ›</span>
+        </div>
+        <div className="quality-nums">
+          <div><strong>{e2e.passed}/{e2e.total}</strong><span className="muted small">E2E-тестов</span></div>
+          <div><strong>{backend.passed}/{backend.total}</strong><span className="muted small">модульных и API</span></div>
+        </div>
+      </Link>
+    </section>
   );
 }
 
@@ -138,9 +161,11 @@ export default function Home() {
           ))}
         </div>
         <p className="center-text muted small section-foot">
-          Для разработчиков: <a href={`${BASE_URL}/docs`} target="_blank" rel="noreferrer">документация REST API ↗</a>
+          Как это проверено: <Link to="/tests">отчёт о тестировании</Link> · Для разработчиков: <a href={`${BASE_URL}/docs`} target="_blank" rel="noreferrer">документация REST API ↗</a>
         </p>
       </section>
+
+      <QualityCard />
     </div>
   );
 }

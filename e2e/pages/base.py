@@ -75,6 +75,8 @@ class BasePage:
     def click(self, text: str, *, exact: bool = False) -> None:
         element = self.button(text, exact=exact)
         self.wait().until(lambda _: element.is_enabled())
+        # кнопка может оказаться под закреплённой шапкой сайта
+        self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'})", element)
         element.click()
 
     def type_into(self, element: WebElement, value: str) -> None:

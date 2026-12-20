@@ -7,6 +7,7 @@ import Dashboard from "./pages/Dashboard.jsx";
 import Pay from "./pages/Pay.jsx";
 import Shop from "./pages/Shop.jsx";
 import ShopOrder from "./pages/ShopOrder.jsx";
+import TestReport from "./pages/TestReport.jsx";
 import { BASE_URL } from "./lib/api.js";
 import "./styles.css";
 
@@ -42,6 +43,7 @@ function Layout({ children }) {
             <Link to="/#how" className="nav-optional">Как работает</Link>
             <Link to="/#guide" className="nav-optional">Попробовать</Link>
             <NavLink to="/shop">Кофейня</NavLink>
+            <NavLink to="/tests">Тесты</NavLink>
             <a href={`${BASE_URL}/docs`} target="_blank" rel="noreferrer" className="nav-optional">API</a>
             <NavLink to="/dashboard" className="nav-cta">Кабинет</NavLink>
           </nav>
@@ -54,6 +56,8 @@ function Layout({ children }) {
           <a href={GITHUB_URL} target="_blank" rel="noreferrer">Код и документация на GitHub ↗</a>
           {" · "}
           <a href={`${GITHUB_URL}/tree/main/docs`} target="_blank" rel="noreferrer">Диаграммы и SOLID ↗</a>
+          {" · "}
+          <Link to="/tests">Отчёт о тестировании</Link>
           {" · "}
           <a href={`${BASE_URL}/docs`} target="_blank" rel="noreferrer">Swagger API ↗</a>
         </p>
@@ -73,6 +77,7 @@ createRoot(document.getElementById("root")).render(
           <Route path="/pay/:id" element={<Pay />} />
           <Route path="/shop" element={<Shop />} />
           <Route path="/shop/orders/:id" element={<ShopOrder />} />
+          <Route path="/tests" element={<TestReport />} />
           <Route
             path="*"
             element={

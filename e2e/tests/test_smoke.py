@@ -1,5 +1,9 @@
-"""Smoke-тесты: ничего не создают, поэтому запускаются и против Render (E2E_BASE_URL)."""
+"""Smoke-тесты: сайт, навигация, страницы ошибок и отчёт.
 
+Ничего не создают, поэтому запускаются и против Render (E2E_BASE_URL).
+"""
+
+import httpx
 import pytest
 from selenium.webdriver.common.by import By
 
@@ -51,3 +55,24 @@ def test_tc04_unknown_route_shows_404_page(driver, base_url):
     page.wait_text("h1", "Страница не найдена")
     page.click("На главную")
     page.wait().until(lambda d: d.current_url.rstrip("/") == base_url)
+
+
+def test_tc19_test_report_page(driver, base_url):
+    """TC-19. Страница «Тесты» показывает результаты прогона, главный сценарий по шагам и список тест-кейсов."""
+    if httpx.get(f"{base_url}/test-report/results.json", timeout=30).status_code != 200:
+        pytest.skip("отчёт ещё не опубликован (нет /test-report/results.json)")
+    page = BasePage(driver, base_url).open("/")
+    driver.find_element(By.LINK_TEXT, "Тесты").click()
+    page.wait_text("h1", "Отчёт о тестировании")
+
+    assert len(page.find_all(".stat")) == 4
+    page.wait_visible(".viewer img")
+    steps = page.find_all(".viewer-steps button")
+    assert len(steps) >= 5
+    steps[-1].click()
+    page.wait_text(".viewer-shot figcaption", f"Шаг {len(steps)} из {len(steps)}")
+
+    rows = page.find_all(".test-row summary")
+    assert any("TC-08" in r.text for r in rows)
+    rows[0].click()
+    page.wait_visible(".test-row details[open] img")

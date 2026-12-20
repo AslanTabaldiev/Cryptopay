@@ -1,6 +1,6 @@
 # 4. Диаграмма классов
 
-Бэкенд — это 10 файлов в одной папке `backend/app/`. Каждый файл отвечает за одну часть системы:
+Бэкенд — это 11 файлов в одной папке `backend/app/`. Каждый файл отвечает за одну часть системы:
 
 | Файл | Что внутри |
 |---|---|
@@ -14,6 +14,7 @@
 | `main.py` | Сборка всех частей (`Services.build`) и запуск FastAPI |
 | `config.py` | Настройки из переменных окружения |
 | `shop.py` | Демо-магазин «Кофейня» `DemoShop` — пример клиента шлюза |
+| `simulator.py` | Тестовый режим для E2E: `SimulatedBlockchain` и `SimulatedClock` (только при `CHAIN_MODE=simulated`) |
 
 ```mermaid
 classDiagram
@@ -78,6 +79,10 @@ classDiagram
         +rpc_url: str
         +call(method, params)
     }
+    class SimulatedBlockchain {
+        +block_seconds: float
+        +send(from, to, value, revert) str
+    }
     class SqlInvoiceRepository
     class LoggingNotifier
     class TimelineNotifier
@@ -94,6 +99,7 @@ classDiagram
         +notifiers: list
     }
     BlockchainGateway <|.. EthereumRpcGateway
+    BlockchainGateway <|.. SimulatedBlockchain
     InvoiceRepository <|.. SqlInvoiceRepository
     PaymentNotifier <|.. LoggingNotifier
     PaymentNotifier <|.. WebhookNotifier
@@ -174,12 +180,17 @@ classDiagram
     Services *-- DemoShop
     Services ..> SqlInvoiceRepository : создаёт
     Services ..> EthereumRpcGateway : создаёт
+    Services ..> SimulatedBlockchain : создаёт в тестовом режиме
     Services ..> CompositeNotifier : создаёт
 ```
 
 Тестовые заменители (`FakeBlockchain`, `InMemoryInvoiceRepository` и
 `RecordingNotifier` в `backend/tests/fakes.py`) реализуют те же интерфейсы. Поэтому
 сервисы можно тестировать без сети и без базы данных (принцип подстановки Лисков).
+
+`SimulatedBlockchain` — третья реализация `BlockchainGateway`. Её выбирает
+`Services.build()`, когда задано `CHAIN_MODE=simulated`: так E2E-тесты на Selenium
+проходят весь сценарий оплаты без настоящей сети, а бизнес-логика не меняется.
 
 ## Кто от кого зависит
 
@@ -196,6 +207,8 @@ flowchart LR
     main -->|выбирает реализации| blockchain
     main -->|выбирает реализации| database
     main -->|выбирает реализации| notifications
+    main -->|тестовый режим| simulator[simulator.py]
+    simulator -. реализует .-> blockchain
 ```
 
 `payments.py` работает только с интерфейсами (`BlockchainGateway`,

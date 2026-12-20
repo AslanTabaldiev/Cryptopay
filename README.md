@@ -11,6 +11,7 @@
 
 - **Демо:** https://cryptopay-lw6t.onrender.com
 - **Документация API (Swagger):** https://cryptopay-lw6t.onrender.com/docs
+- **Отчёт о тестировании (Selenium):** https://cryptopay-lw6t.onrender.com/tests — результаты прогона и главный сценарий по шагам со скриншотами
 - **Пример реальной оплаты в Sepolia:** [0x6f9a…1006](https://sepolia.etherscan.io/tx/0x6f9adf40fafc6bff3a657912c85837bd55225cdc15b61cfa09a52b15c09b1006)
 
 > Сервис на бесплатном тарифе Render: после 15 минут простоя первый запрос может идти 30–50 секунд.
@@ -34,7 +35,8 @@
 | 5 | [Диаграмма состояний](docs/05-state.md) | Жизненный цикл счёта |
 | 6 | [SOLID](docs/06-solid.md) | Где применяется каждый принцип и какие паттерны использованы |
 | 7 | [Стратегия тестирования](docs/07-test-strategy.md) | Уровни тестирования, подход к E2E с Selenium, окружение, критерии, риски |
-| 8 | [Тест-кейсы](docs/08-test-cases.md) | 18 E2E тест-кейсов и матрица покрытия диаграмм последовательности |
+| 8 | [Тест-кейсы](docs/08-test-cases.md) | 19 E2E тест-кейсов и матрица покрытия диаграмм последовательности |
+| 9 | [Отчёт о тестировании](docs/09-test-report.md) | Результаты последнего прогона и скриншоты главного сценария по шагам |
 
 Все диаграммы написаны на Mermaid, и GitHub отрисовывает их автоматически.
 В VS Code для этого нужно расширение *Markdown Preview Mermaid Support*.
@@ -55,7 +57,7 @@ backend/app/            сервер на FastAPI, 11 файлов
   shop.py               демо-магазин «Кофейня»: заказы и приём вебхука
   simulator.py          тестовый режим для E2E: симулятор блокчейна и «машина времени»
 backend/tests/          модульные и API-тесты (52 штуки) и заменители fakes.py
-e2e/                    E2E-тесты на Selenium: Page Object, фейковый кошелёк, 20 тестов
+e2e/                    E2E-тесты на Selenium: Page Object, фейковый кошелёк, 21 тест
 frontend/               сайт на React: главная, кабинет, страница оплаты
 docs/                   требования и UML-диаграммы
 Dockerfile              сборка сайта и API в один контейнер
@@ -128,12 +130,20 @@ cd backend && .venv/bin/python -m pytest -q
 ```bash
 cd frontend && npm run build                                   # тесты используют собранный сайт
 cd ../backend && .venv/bin/pip install -r ../e2e/requirements.txt
-cd ../e2e && ../backend/.venv/bin/python -m pytest             # 20 тестов, ≈ 40 секунд
+cd ../e2e && ../backend/.venv/bin/python -m pytest             # 21 тест, ≈ 40 секунд
 E2E_HEADLESS=0 ../backend/.venv/bin/python -m pytest -k tc08   # смотреть главный сценарий в окне
 E2E_BASE_URL=https://cryptopay-lw6t.onrender.com ../backend/.venv/bin/python -m pytest   # smoke против Render
 ```
 
 При падении скриншот и лог сервера сохраняются в `e2e/artifacts/`.
+
+**Отчёт для сайта.** Скрипт прогоняет все тесты, делает скриншоты шагов и обновляет
+страницу [/tests](https://cryptopay-lw6t.onrender.com/tests) и файл
+[docs/09-test-report.md](docs/09-test-report.md). После него остаётся закоммитить и запушить.
+
+```bash
+cd e2e && ../backend/.venv/bin/python make_report.py
+```
 
 Если выполнить `npm run build` во `frontend`, бэкенд сам отдаёт собранный сайт
 на http://localhost:8000. Так же он работает и на Render.

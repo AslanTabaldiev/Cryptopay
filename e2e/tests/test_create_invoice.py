@@ -8,7 +8,7 @@ from pages.pay_page import AWAITING
 pytestmark = pytest.mark.simulator
 
 
-def test_tc05_merchant_creates_invoice_and_gets_payment_link(driver, base_url, api):
+def test_tc05_merchant_creates_invoice_and_gets_payment_link(driver, base_url, api, snap):
     """TC-05. Счёт создаётся, появляется в списке со статусом «Ожидает оплаты», ссылка ведёт на оплату."""
     dashboard = DashboardPage(driver, base_url).open()
     assert not dashboard.api_key_required()
@@ -19,11 +19,13 @@ def test_tc05_merchant_creates_invoice_and_gets_payment_link(driver, base_url, a
 
     row = dashboard.wait_invoice_row("ORDER-E2E-05")
     assert AWAITING in row and "0.002 ETH" in row
+    snap("Кабинет: счёт создан и появился в списке со статусом «Ожидает оплаты»")
 
     pay = dashboard.go_to_payment()
     assert pay.status() == AWAITING
     assert pay.amount() == "0.002 ETH"
     assert pay.description() == "Кофе в зёрнах 250 г"
+    snap("Ссылка ведёт на страницу оплаты с суммой и описанием счёта")
     assert "Счёт создан на 0.002 ETH" in pay.timeline()[0]
     assert api.invoice(pay.invoice_id)["order_id"] == "ORDER-E2E-05"
 

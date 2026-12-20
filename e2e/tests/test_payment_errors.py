@@ -73,7 +73,7 @@ def test_tc16_same_transaction_cannot_pay_two_invoices(driver, base_url, api):
     assert api.submit_tx(second["id"], used_hash).status_code == 409
 
 
-def test_tc17_reverted_transaction_fails_invoice_and_order(driver, base_url, api):
+def test_tc17_reverted_transaction_fails_invoice_and_order(driver, base_url, api, snap):
     """TC-17. Сеть отклонила транзакцию (reverted) → «Ошибка», магазин получает invoice.failed."""
     shop = ShopPage(driver, base_url).open()
     shop.add("Эспрессо")
@@ -84,13 +84,15 @@ def test_tc17_reverted_transaction_fails_invoice_and_order(driver, base_url, api
     pay.wait_status(FAILED)
     assert pay.state_title() == "Оплата не прошла"
     assert "reverted" in pay.state_text()
+    snap("Сеть отклонила транзакцию: счёт «Ошибка» с причиной")
 
     order = pay.back_to_shop()
     order.wait_status("Ошибка оплаты")
     assert "invoice.failed" in order.webhook_text()
+    snap("Магазин получил вебхук invoice.failed: заказ «Ошибка оплаты»")
 
 
-def test_tc18_expired_invoice_cannot_be_paid(driver, base_url, api):
+def test_tc18_expired_invoice_cannot_be_paid(driver, base_url, api, snap):
     """TC-18. Счёт не оплачен вовремя → «Истёк», оплатить нельзя, магазин получает invoice.expired."""
     shop = ShopPage(driver, base_url).open()
     shop.add("Кофе в зёрнах")
@@ -102,8 +104,10 @@ def test_tc18_expired_invoice_cannot_be_paid(driver, base_url, api):
     pay.wait_status(EXPIRED, timeout=15)
     assert pay.state_title() == "Срок действия счёта истёк"
     assert not pay.find_all(".pay-actions"), "кнопки оплаты остались у просроченного счёта"
+    snap("Часы сервера сдвинуты на 16 минут: счёт «Истёк», оплатить нельзя")
 
     order = pay.back_to_shop()
     order.wait_status("Истёк")
     assert "invoice.expired" in order.webhook_text()
+    snap("Магазин получил вебхук invoice.expired: заказ «Истёк»")
     assert api.invoice(invoice_id)["status"] == "expired"
