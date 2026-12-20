@@ -242,7 +242,10 @@ def driver(request, base_url):
 def _save_snap(browser, node, caption: str) -> None:
     folder = REPORT_DIR / "screenshots"
     folder.mkdir(parents=True, exist_ok=True)
-    safe = re.sub(r"[^a-z0-9_]+", "-", node.name.lower()).strip("-")
+    name = node.originalname
+    if hasattr(node, "callspec"):
+        name += "-" + str(next(iter(node.callspec.params.values())))
+    safe = re.sub(r"[^a-z0-9_]+", "-", name.lower()).strip("-")
     file = f"{safe}-{len(node.screenshots) + 1}.png"
     browser.save_screenshot(str(folder / file))
     node.screenshots.append({"file": f"screenshots/{file}", "caption": caption})

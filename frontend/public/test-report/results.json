@@ -1,18 +1,18 @@
 {
-  "generated_at": "20.12.2026 23:55",
+  "generated_at": "20.12.2026 23:57",
   "backend": {
     "total": 52,
     "failed": 0,
     "skipped": 0,
     "passed": 52,
-    "duration": 0.49
+    "duration": 0.47
   },
   "e2e": {
     "total": 21,
     "passed": 21,
     "failed": 0,
     "skipped": 0,
-    "duration": 42.7,
+    "duration": 43.7,
     "environment": {
       "browser": "Chrome 159.0.8154.112 (headless)",
       "os": "Darwin 24.6.0",
@@ -45,7 +45,7 @@
         "group": "Smoke-тесты: сайт, навигация, страницы ошибок и отчёт",
         "file": "test_smoke.py",
         "outcome": "passed",
-        "duration": 0.19,
+        "duration": 0.18,
         "error": null,
         "screenshots": [
           {
@@ -79,7 +79,7 @@
         "group": "Smoke-тесты: сайт, навигация, страницы ошибок и отчёт",
         "file": "test_smoke.py",
         "outcome": "passed",
-        "duration": 0.14,
+        "duration": 0.13,
         "error": null,
         "screenshots": [
           {
@@ -96,7 +96,7 @@
         "group": "Smoke-тесты: сайт, навигация, страницы ошибок и отчёт",
         "file": "test_smoke.py",
         "outcome": "passed",
-        "duration": 0.45,
+        "duration": 0.61,
         "error": null,
         "screenshots": [
           {
@@ -113,7 +113,7 @@
         "group": "Диаграмма 3.1: создание счёта",
         "file": "test_create_invoice.py",
         "outcome": "passed",
-        "duration": 0.46,
+        "duration": 0.65,
         "error": null,
         "screenshots": [
           {
@@ -134,11 +134,11 @@
         "group": "Диаграмма 3.1: создание счёта",
         "file": "test_create_invoice.py",
         "outcome": "passed",
-        "duration": 0.47,
+        "duration": 0.51,
         "error": null,
         "screenshots": [
           {
-            "file": "screenshots/test_tc06_invalid_amount_is_rejected-0-u0421-u0443-u043c-u043c-u0430-u0434-u043e-u043b-u0436-u043d-u043e-u0431-u044b-u0442-u044c-u0431-u043e-u043b-u044c-u0448-u0435-0-1.png",
+            "file": "screenshots/test_tc06_invalid_amount_is_rejected-0-1.png",
             "caption": "Итоговое состояние страницы"
           }
         ]
@@ -151,11 +151,11 @@
         "group": "Диаграмма 3.1: создание счёта",
         "file": "test_create_invoice.py",
         "outcome": "passed",
-        "duration": 0.47,
+        "duration": 0.48,
         "error": null,
         "screenshots": [
           {
-            "file": "screenshots/test_tc06_invalid_amount_is_rejected-abc-u0421-u0443-u043c-u043c-u0430-u0434-u043e-u043b-u0436-u043d-u043e-u0431-u044b-u0442-u044c-u0447-u0438-u0441-u043b-u043e-u043c-1.png",
+            "file": "screenshots/test_tc06_invalid_amount_is_rejected-abc-1.png",
             "caption": "Итоговое состояние страницы"
           }
         ]
@@ -172,7 +172,7 @@
         "error": null,
         "screenshots": [
           {
-            "file": "screenshots/test_tc06_invalid_amount_is_rejected-5000-u0421-u0443-u043c-u043c-u0430-u0434-u043e-u043b-u0436-u043d-u043e-u0431-u044b-u0442-u044c-u043d-u0435-u0431-u043e-u043b-u044c-u0448-u0435-1000-1.png",
+            "file": "screenshots/test_tc06_invalid_amount_is_rejected-5000-1.png",
             "caption": "Итоговое состояние страницы"
           }
         ]
@@ -185,7 +185,7 @@
         "group": "Диаграмма 3.1: создание счёта",
         "file": "test_create_invoice.py",
         "outcome": "passed",
-        "duration": 0.86,
+        "duration": 1.05,
         "error": null,
         "screenshots": [
           {
@@ -202,7 +202,7 @@
         "group": "Диаграммы 3.2 и 3.3: успешная оплата",
         "file": "test_payment_flow.py",
         "outcome": "passed",
-        "duration": 6.26,
+        "duration": 6.45,
         "error": null,
         "screenshots": [
           {
@@ -243,7 +243,7 @@
         "group": "Диаграммы 3.2 и 3.3: успешная оплата",
         "file": "test_payment_flow.py",
         "outcome": "passed",
-        "duration": 5.4,
+        "duration": 5.82,
         "error": null,
         "screenshots": [
           {
@@ -260,7 +260,7 @@
         "group": "Диаграммы 3.2 и 3.3: успешная оплата",
         "file": "test_payment_flow.py",
         "outcome": "passed",
-        "duration": 5.08,
+        "duration": 5.09,
         "error": null,
         "screenshots": [
           {
@@ -311,7 +311,7 @@
         "group": "Альтернативные ветки диаграмм 3.2 и 3.3",
         "file": "test_payment_errors.py",
         "outcome": "passed",
-        "duration": 0.81,
+        "duration": 0.55,
         "error": null,
         "screenshots": [
           {
@@ -328,7 +328,7 @@
         "group": "Альтернативные ветки диаграмм 3.2 и 3.3",
         "file": "test_payment_errors.py",
         "outcome": "passed",
-        "duration": 1.04,
+        "duration": 1.05,
         "error": null,
         "screenshots": [
           {
@@ -345,7 +345,7 @@
         "group": "Альтернативные ветки диаграмм 3.2 и 3.3",
         "file": "test_payment_errors.py",
         "outcome": "passed",
-        "duration": 1.27,
+        "duration": 0.99,
         "error": null,
         "screenshots": [
           {
@@ -362,7 +362,7 @@
         "group": "Альтернативные ветки диаграмм 3.2 и 3.3",
         "file": "test_payment_errors.py",
         "outcome": "passed",
-        "duration": 1.92,
+        "duration": 2.18,
         "error": null,
         "screenshots": [
           {
@@ -379,7 +379,7 @@
         "group": "Альтернативные ветки диаграмм 3.2 и 3.3",
         "file": "test_payment_errors.py",
         "outcome": "passed",
-        "duration": 2.01,
+        "duration": 1.97,
         "error": null,
         "screenshots": [
           {
