@@ -1,0 +1,67 @@
+# Прогон всех тестов с отчётом для страницы /tests.
+# Запускается кнопкой «Запустить тесты» на сайте (через API GitHub) или вручную во вкладке Actions.
+# Отчёт (results.json, скриншоты, видео) публикуется в ветку test-report; сайт показывает его оттуда.
+# Ветка main при этом не меняется, поэтому Render ничего не передеплоивает.
+name: Test report
+run-name: "Прогон тестов: ${{ inputs.source || 'вручную' }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Кто запустил
+        required: false
+        default: вручную
+
+permissions:
+  contents: write
+
+concurrency:
+  group: test-report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    name: Selenium run with report
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            e2e/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: pip install -r e2e/requirements.txt
+      - name: Run tests and build report
+        run: python make_report.py --out ../report
+        working-directory: e2e
+        env:
+          E2E_TRIGGER: ${{ inputs.source }}
+      - name: Publish report to branch test-report
+        if: always() && hashFiles('report/results.json') != ''
+        working-directory: report
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git init -q -b test-report
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Отчёт о прогоне #${{ github.run_number }}"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" HEAD:test-report
+      - name: Screenshots and server log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-artifacts
+          path: e2e/artifacts/

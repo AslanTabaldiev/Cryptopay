@@ -48,6 +48,11 @@ class Settings:
     static_dir: str | None = None  # папка с собранным сайтом (frontend/dist)
     chain_mode: str = "rpc"  # rpc — сеть через RPC_URL; simulated — симулятор для E2E-тестов
     sim_block_seconds: float = 1.0
+    # Кнопка «Запустить тесты» на странице /tests: репозиторий с workflow test-report.yml
+    # и токен с правом Actions: write. Без токена страница только показывает последний прогон.
+    github_repo: str = "AslanTabaldiev/Cryptopay"
+    github_token: str | None = None
+    test_run_cooldown_minutes: float = 5
 
     @property
     def simulated(self) -> bool:
@@ -90,4 +95,7 @@ class Settings:
             static_dir=env("STATIC_DIR") or (str(dist) if (dist / "index.html").exists() else None),
             chain_mode=env("CHAIN_MODE", cls.chain_mode).strip().lower(),
             sim_block_seconds=float(env("SIM_BLOCK_SECONDS", cls.sim_block_seconds)),
+            github_repo=env("GITHUB_REPO", cls.github_repo).strip(),
+            github_token=env("GITHUB_TOKEN") or None,
+            test_run_cooldown_minutes=float(env("TEST_RUN_COOLDOWN_MINUTES", cls.test_run_cooldown_minutes)),
         )

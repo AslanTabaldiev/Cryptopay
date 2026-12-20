@@ -142,7 +142,7 @@ def make_client(repo: InvoiceRepository | None = None, engine=None, **settings_o
     from app.config import Settings
     from app.main import Services, create_app
 
-    defaults = {"merchant_address": MERCHANT, "run_watcher": False, "required_confirmations": 1}
+    defaults = {"merchant_address": MERCHANT, "run_watcher": False, "required_confirmations": 1, "github_repo": ""}
     settings = Settings(**{**defaults, **settings_overrides})
     chain, notifier = FakeBlockchain(), RecordingNotifier()
     if engine is not None:  # настоящая база SQLite для всех хранилищ

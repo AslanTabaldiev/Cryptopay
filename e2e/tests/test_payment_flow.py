@@ -11,6 +11,7 @@ from pages.shop_page import ShopPage
 pytestmark = pytest.mark.simulator
 
 
+@pytest.mark.video
 def test_tc08_full_purchase_flow_from_shop(driver, base_url, api, snap):
     """TC-08. Главный сценарий: корзина → счёт → оплата → подтверждения → вебхук → заказ оплачен."""
     shop = ShopPage(driver, base_url).open()

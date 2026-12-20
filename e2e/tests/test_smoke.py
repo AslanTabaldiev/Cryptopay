@@ -58,7 +58,7 @@ def test_tc04_unknown_route_shows_404_page(driver, base_url):
 
 
 def test_tc19_test_report_page(driver, base_url):
-    """TC-19. Страница «Тесты» показывает результаты прогона, главный сценарий по шагам и список тест-кейсов."""
+    """TC-19. Страница «Тесты» показывает результаты прогона, главный сценарий (видео и шаги) и список тест-кейсов."""
     if httpx.get(f"{base_url}/test-report/results.json", timeout=30).status_code != 200:
         pytest.skip("отчёт ещё не опубликован (нет /test-report/results.json)")
     page = BasePage(driver, base_url).open("/")
@@ -66,6 +66,10 @@ def test_tc19_test_report_page(driver, base_url):
     page.wait_text("h1", "Отчёт о тестировании")
 
     assert len(page.find_all(".stat")) == 4
+    page.wait_visible(".viewer-steps button")
+    if page.exists(".viewer video"):
+        assert page.find(".viewer video").get_attribute("src").endswith(".mp4")
+        page.click("Скриншоты", exact=True)
     page.wait_visible(".viewer img")
     steps = page.find_all(".viewer-steps button")
     assert len(steps) >= 5

@@ -44,7 +44,7 @@
 ## Структура проекта
 
 ```
-backend/app/            сервер на FastAPI, 11 файлов
+backend/app/            сервер на FastAPI, 12 файлов
   models.py             счёт Invoice, статусы, бизнес-ошибки
   blockchain.py         чтение сети Ethereum (интерфейс + JSON-RPC)
   database.py           хранение счетов (интерфейс + SQLAlchemy)
@@ -56,7 +56,8 @@ backend/app/            сервер на FastAPI, 11 файлов
   config.py             настройки из переменных окружения
   shop.py               демо-магазин «Кофейня»: заказы и приём вебхука
   simulator.py          тестовый режим для E2E: симулятор блокчейна и «машина времени»
-backend/tests/          модульные и API-тесты (52 штуки) и заменители fakes.py
+  test_runs.py          кнопка «Запустить тесты» на сайте (запуск workflow в GitHub Actions)
+backend/tests/          модульные и API-тесты (58 штук) и заменители fakes.py
 e2e/                    E2E-тесты на Selenium: Page Object, фейковый кошелёк, 21 тест
 frontend/               сайт на React: главная, кабинет, страница оплаты
 docs/                   требования и UML-диаграммы
@@ -144,6 +145,28 @@ E2E_BASE_URL=https://cryptopay-lw6t.onrender.com ../backend/.venv/bin/python -m 
 ```bash
 cd e2e && ../backend/.venv/bin/python make_report.py
 ```
+
+Скрипт пишет результаты, скриншоты шагов и видео главного сценария (TC-08) в
+`frontend/public/test-report/`. Видео записывается через протокол DevTools
+(`e2e/recorder.py`), ffmpeg ставится вместе с пакетом `imageio-ffmpeg`.
+
+### Запуск тестов с сайта
+
+На странице `/tests` есть кнопка **«Запустить тесты»**. Она запускает workflow
+[`test-report.yml`](.github/workflows/test-report.yml) в GitHub Actions: тот прогоняет все
+тесты, публикует отчёт в ветку `test-report`, и страница сама показывает новый результат
+через 3–4 минуты. Ветка `main` при этом не меняется, Render ничего не передеплоивает.
+
+Чтобы кнопка работала, серверу нужен токен GitHub (без него страница показывает последний
+прогон, но не запускает новый):
+
+1. GitHub → Settings → Developer settings → **Fine-grained tokens** → Generate new token.
+2. Repository access: только этот репозиторий. Permissions → Repository → **Actions: Read and write**.
+3. Render → сервис `cryptopay` → Environment → добавить `GITHUB_TOKEN` со значением токена.
+
+Запускать можно не чаще раза в 5 минут (`TEST_RUN_COOLDOWN_MINUTES`) и только когда
+предыдущий прогон закончился. Без кнопки workflow можно запустить вручную: вкладка Actions →
+Test report → Run workflow.
 
 Если выполнить `npm run build` во `frontend`, бэкенд сам отдаёт собранный сайт
 на http://localhost:8000. Так же он работает и на Render.

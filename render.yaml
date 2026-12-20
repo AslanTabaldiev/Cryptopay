@@ -31,6 +31,8 @@ services:
         value: https://ethereum-sepolia-rpc.publicnode.com
       - key: REQUIRED_CONFIRMATIONS
         value: "2"
+      - key: GITHUB_TOKEN
+        sync: false # необязательно: токен с правом Actions: write для кнопки «Запустить тесты» на /tests
 
 databases:
   - name: cryptopay-db

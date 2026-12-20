@@ -1,3 +1,4 @@
 # Зависимости E2E-тестов. Сервер запускается из backend, поэтому ставим и его зависимости.
 -r ../backend/requirements.txt
 selenium==4.55.0
+imageio-ffmpeg==0.8.2  # ffmpeg для видео прогона в отчёте

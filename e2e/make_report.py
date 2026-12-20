@@ -1,24 +1,29 @@
 """Прогон всех тестов и сборка отчёта для сайта и документации.
 
     cd e2e && ../backend/.venv/bin/python make_report.py
+    cd e2e && python make_report.py --out ../report     # так запускает GitHub Actions
 
 Что делает:
   1. собирает сайт (npm run build) и запускает модульные и API-тесты бэкенда;
-  2. запускает E2E-тесты Selenium со скриншотами шагов;
-  3. пишет frontend/public/test-report/results.json и скриншоты — их показывает страница /tests;
+  2. запускает E2E-тесты Selenium со скриншотами шагов и видео главного сценария;
+  3. пишет frontend/public/test-report/results.json, скриншоты и видео — их показывает страница /tests;
   4. пишет docs/09-test-report.md — тот же отчёт для GitHub;
   5. собирает сайт ещё раз, чтобы свежий отчёт попал в frontend/dist.
+
+С --out отчёт только складывается в указанную папку (шаги 3–5 пропускаются): workflow
+test-report.yml публикует её в ветку test-report, а сайт показывает оттуда последний прогон.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import shutil
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 E2E_DIR = Path(__file__).resolve().parent
@@ -88,6 +93,9 @@ def write_markdown(report: dict) -> None:
     if main:
         lines += ["## Главный сценарий по шагам (TC-08)", "",
                   "Корзина → счёт → оплата → подтверждения → вебхук → заказ оплачен.", ""]
+        if (main.get("video") or {}).get("file"):
+            lines += [f"Видео прогона: [{main['video']['file']}]({img}{main['video']['file']}) "
+                      f"(на сайте играет прямо на странице /tests).", ""]
         for i, shot in enumerate(main["screenshots"], 1):
             lines += [f"**Шаг {i}. {shot['caption']}**", "", f"![{shot['caption']}]({img}{shot['file']})", ""]
 
@@ -107,7 +115,22 @@ def write_markdown(report: dict) -> None:
     DOC.write_text("\n".join(lines), encoding="utf-8")
 
 
+def run_info() -> dict:
+    """Где и кем запущен прогон: в GitHub Actions workflow передаёт это через переменные окружения."""
+    if os.environ.get("GITHUB_ACTIONS"):
+        server, repo, run_id = (os.environ.get(k, "") for k in ("GITHUB_SERVER_URL", "GITHUB_REPOSITORY", "GITHUB_RUN_ID"))
+        return {"where": "GitHub Actions", "trigger": os.environ.get("E2E_TRIGGER") or "вручную",
+                "number": int(os.environ.get("GITHUB_RUN_NUMBER", 0)) or None,
+                "url": f"{server}/{repo}/actions/runs/{run_id}",
+                "commit": os.environ.get("GITHUB_SHA", "")[:7]}
+    return {"where": "локальный компьютер", "trigger": "make_report.py", "number": None, "url": None, "commit": None}
+
+
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--out", type=Path, help="только сложить отчёт в эту папку (для GitHub Actions)")
+    args = parser.parse_args()
+
     shutil.rmtree(STAGE_DIR, ignore_errors=True)
     STAGE_DIR.mkdir(parents=True)
     tmp = STAGE_DIR.parent
@@ -115,16 +138,21 @@ def main() -> int:
     build_frontend()
     backend = run_backend_tests(tmp)
     e2e = run_e2e_tests()
+    now = datetime.now(timezone.utc)
     report = {"generated_at": datetime.now().strftime("%d.%m.%Y %H:%M"),
-              "backend": backend, "e2e": e2e}
+              "generated_at_iso": now.isoformat(timespec="seconds"),
+              "run": run_info(), "backend": backend, "e2e": e2e}
     (STAGE_DIR / "results.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    shutil.rmtree(OUT_DIR, ignore_errors=True)
-    shutil.copytree(STAGE_DIR, OUT_DIR)
-    write_markdown(report)
-    build_frontend()
+
+    destination = args.out.resolve() if args.out else OUT_DIR
+    shutil.rmtree(destination, ignore_errors=True)
+    shutil.copytree(STAGE_DIR, destination)
+    if not args.out:
+        write_markdown(report)
+        build_frontend()
 
     print(f"\nE2E: {e2e['passed']}/{e2e['total']}, бэкенд: {backend['passed']}/{backend['total']}")
-    print(f"Отчёт: {OUT_DIR / 'results.json'} и {DOC}")
+    print(f"Отчёт: {destination / 'results.json'}" + ("" if args.out else f" и {DOC}"))
     return 0 if not (e2e["failed"] or backend["failed"]) else 1
 
 

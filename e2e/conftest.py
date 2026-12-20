@@ -2,7 +2,7 @@
 
 E2E_BASE_URL — запуск smoke-тестов против задеплоенного сайта.
 E2E_HEADLESS=0 — показать окно браузера.
-E2E_REPORT_DIR — папка для отчёта: результаты (e2e.json) и скриншоты шагов.
+E2E_REPORT_DIR — папка для отчёта: результаты (e2e.json), скриншоты шагов и видео тестов с меткой video.
 """
 
 from __future__ import annotations
@@ -21,6 +21,8 @@ from pathlib import Path
 import httpx
 import pytest
 from selenium import webdriver
+
+from recorder import Recorder
 
 E2E_DIR = Path(__file__).resolve().parent
 ROOT = E2E_DIR.parent
@@ -82,6 +84,7 @@ def pytest_runtest_makereport(item, call):
             "duration": round(report.duration, 2),
             "error": _error_text(report) if report.failed else None,
             "screenshots": getattr(item, "screenshots", []),
+            "video": getattr(item, "video", None),  # заполняется после теста в фикстуре driver
         })
 
 
@@ -146,6 +149,7 @@ def base_url(tmp_path_factory) -> str:
         "TELEGRAM_BOT_TOKEN": "",
         "TELEGRAM_CHAT_ID": "",
         "STATIC_DIR": str(DIST_DIR),
+        "GITHUB_REPO": "",  # кнопка запуска тестов на странице /tests выключена: сервер не ходит в GitHub
     }
     log_file = open(workdir / "server.log", "w")
     process = subprocess.Popen(
@@ -227,9 +231,16 @@ def driver(request, base_url):
     REPORT["environment"].setdefault("browser", f"Chrome {browser.capabilities.get('browserVersion', '')}"
                                      + (" (headless)" if HEADLESS else ""))
     request.node.screenshots = []
+    recorder = None
+    if REPORT_DIR is not None and request.node.get_closest_marker("video"):
+        recorder = Recorder(browser).start()
+        request.node.recorder, request.node.video = recorder, {}
     yield browser
 
     report = getattr(request.node, "rep_call", None)
+    if recorder is not None:
+        recorder.stop()
+        _save_video(recorder, request.node)
     if report is not None and report.failed:
         ARTIFACTS.mkdir(exist_ok=True)
         browser.save_screenshot(str(ARTIFACTS / f"{request.node.name}.png"))
@@ -239,16 +250,33 @@ def driver(request, base_url):
     browser.quit()
 
 
-def _save_snap(browser, node, caption: str) -> None:
-    folder = REPORT_DIR / "screenshots"
-    folder.mkdir(parents=True, exist_ok=True)
+def _safe_name(node) -> str:
     name = node.originalname
     if hasattr(node, "callspec"):
         name += "-" + str(next(iter(node.callspec.params.values())))
-    safe = re.sub(r"[^a-z0-9_]+", "-", name.lower()).strip("-")
-    file = f"{safe}-{len(node.screenshots) + 1}.png"
+    return re.sub(r"[^a-z0-9_]+", "-", name.lower()).strip("-")
+
+
+def _save_video(recorder: Recorder, node) -> None:
+    """MP4 прогона и время каждого шага в нём: страница отчёта подсвечивает шаги во время просмотра."""
+    file = f"video/{_safe_name(node)}.mp4"
+    start = recorder.save(REPORT_DIR / file)
+    if start is None:
+        return
+    for shot in node.screenshots:
+        shot["t"] = round(max(shot.pop("at", start) - start, 0), 2)
+    node.video["file"] = file
+
+
+def _save_snap(browser, node, caption: str) -> None:
+    folder = REPORT_DIR / "screenshots"
+    folder.mkdir(parents=True, exist_ok=True)
+    file = f"{_safe_name(node)}-{len(node.screenshots) + 1}.png"
     browser.save_screenshot(str(folder / file))
-    node.screenshots.append({"file": f"screenshots/{file}", "caption": caption})
+    shot = {"file": f"screenshots/{file}", "caption": caption}
+    if getattr(node, "recorder", None) is not None:
+        shot["at"] = time.time()
+    node.screenshots.append(shot)
 
 
 @pytest.fixture
@@ -264,5 +292,7 @@ def snap(request, driver):
         else:
             driver.execute_script("window.scrollTo(0, 0)")
         _save_snap(driver, request.node, caption)
+        if getattr(request.node, "recorder", None) is not None:
+            time.sleep(1.2)  # на видео шаг задерживается, чтобы его успели разглядеть
 
     return take

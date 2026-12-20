@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { api, BASE_URL } from "../lib/api.js";
 import { useConfig } from "../lib/useConfig.js";
-import { useTestReport } from "../lib/testReport.js";
+import { runDate, useTestReport } from "../lib/testReport.js";
 import { METAMASK_DOWNLOAD_URL } from "../lib/wallet.js";
 
 const FAUCET_URL = "https://cloud.google.com/application/web3/faucet/ethereum/sepolia";
@@ -36,7 +36,7 @@ function QualityCard() {
       <Link to="/tests" className="card role-card quality-card">
         <div>
           <h3>Selenium проходит весь путь оплаты в браузере</h3>
-          <p className="muted">Корзина → счёт → оплата → подтверждения → вебхук. Пошаговые скриншоты прогона от {report.generated_at.split(" ")[0]}.</p>
+          <p className="muted">Корзина → счёт → оплата → подтверждения → вебхук. Видео и скриншоты прогона от {runDate(report)}, тесты можно запустить прямо с сайта.</p>
           <span className="role-cta">Смотреть отчёт ›</span>
         </div>
         <div className="quality-nums">

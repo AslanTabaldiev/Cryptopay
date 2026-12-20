@@ -1,18 +1,26 @@
 {
-  "generated_at": "20.12.2026 23:57",
+  "generated_at": "21.12.2026 02:03",
+  "generated_at_iso": "2026-12-20T20:03:05+00:00",
+  "run": {
+    "where": "локальный компьютер",
+    "trigger": "make_report.py",
+    "number": null,
+    "url": null,
+    "commit": null
+  },
   "backend": {
-    "total": 52,
+    "total": 58,
     "failed": 0,
     "skipped": 0,
-    "passed": 52,
-    "duration": 0.47
+    "passed": 58,
+    "duration": 0.55
   },
   "e2e": {
     "total": 21,
     "passed": 21,
     "failed": 0,
     "skipped": 0,
-    "duration": 43.7,
+    "duration": 50.8,
     "environment": {
       "browser": "Chrome 159.0.8154.112 (headless)",
       "os": "Darwin 24.6.0",
@@ -35,7 +43,8 @@
             "file": "screenshots/test_tc01_home_page_and_navigation-1.png",
             "caption": "Итоговое состояние страницы"
           }
-        ]
+        ],
+        "video": null
       },
       {
         "id": "TC-02",
@@ -45,14 +54,15 @@
         "group": "Smoke-тесты: сайт, навигация, страницы ошибок и отчёт",
         "file": "test_smoke.py",
         "outcome": "passed",
-        "duration": 0.18,
+        "duration": 0.2,
         "error": null,
         "screenshots": [
           {
             "file": "screenshots/test_tc02_shop_cart_calculates_total-1.png",
             "caption": "Итоговое состояние страницы"
           }
-        ]
+        ],
+        "video": null
       },
       {
         "id": "TC-03",
@@ -69,7 +79,8 @@
             "file": "screenshots/test_tc03_unknown_invoice_shows_friendly_error-1.png",
             "caption": "Итоговое состояние страницы"
           }
-        ]
+        ],
+        "video": null
       },
       {
         "id": "TC-04",
@@ -79,31 +90,33 @@
         "group": "Smoke-тесты: сайт, навигация, страницы ошибок и отчёт",
         "file": "test_smoke.py",
         "outcome": "passed",
-        "duration": 0.13,
+        "duration": 0.1,
         "error": null,
         "screenshots": [
           {
             "file": "screenshots/test_tc04_unknown_route_shows_404_page-1.png",
             "caption": "Итоговое состояние страницы"
           }
-        ]
+        ],
+        "video": null
       },
       {
         "id": "TC-19",
-        "title": "Страница «Тесты» показывает результаты прогона, главный сценарий по шагам и список тест-кейсов",
+        "title": "Страница «Тесты» показывает результаты прогона, главный сценарий (видео и шаги) и список тест-кейсов",
         "name": "test_tc19_test_report_page",
         "param": null,
         "group": "Smoke-тесты: сайт, навигация, страницы ошибок и отчёт",
         "file": "test_smoke.py",
         "outcome": "passed",
-        "duration": 0.61,
+        "duration": 0.5,
         "error": null,
         "screenshots": [
           {
             "file": "screenshots/test_tc19_test_report_page-1.png",
             "caption": "Итоговое состояние страницы"
           }
-        ]
+        ],
+        "video": null
       },
       {
         "id": "TC-05",
@@ -113,7 +126,7 @@
         "group": "Диаграмма 3.1: создание счёта",
         "file": "test_create_invoice.py",
         "outcome": "passed",
-        "duration": 0.65,
+        "duration": 0.88,
         "error": null,
         "screenshots": [
           {
@@ -124,7 +137,8 @@
             "file": "screenshots/test_tc05_merchant_creates_invoice_and_gets_payment_link-2.png",
             "caption": "Ссылка ведёт на страницу оплаты с суммой и описанием счёта"
           }
-        ]
+        ],
+        "video": null
       },
       {
         "id": "TC-06",
@@ -134,14 +148,15 @@
         "group": "Диаграмма 3.1: создание счёта",
         "file": "test_create_invoice.py",
         "outcome": "passed",
-        "duration": 0.51,
+        "duration": 0.46,
         "error": null,
         "screenshots": [
           {
             "file": "screenshots/test_tc06_invalid_amount_is_rejected-0-1.png",
             "caption": "Итоговое состояние страницы"
           }
-        ]
+        ],
+        "video": null
       },
       {
         "id": "TC-06",
@@ -151,14 +166,15 @@
         "group": "Диаграмма 3.1: создание счёта",
         "file": "test_create_invoice.py",
         "outcome": "passed",
-        "duration": 0.48,
+        "duration": 0.29,
         "error": null,
         "screenshots": [
           {
             "file": "screenshots/test_tc06_invalid_amount_is_rejected-abc-1.png",
             "caption": "Итоговое состояние страницы"
           }
-        ]
+        ],
+        "video": null
       },
       {
         "id": "TC-06",
@@ -168,14 +184,15 @@
         "group": "Диаграмма 3.1: создание счёта",
         "file": "test_create_invoice.py",
         "outcome": "passed",
-        "duration": 0.47,
+        "duration": 0.46,
         "error": null,
         "screenshots": [
           {
             "file": "screenshots/test_tc06_invalid_amount_is_rejected-5000-1.png",
             "caption": "Итоговое состояние страницы"
           }
-        ]
+        ],
+        "video": null
       },
       {
         "id": "TC-07",
@@ -185,14 +202,15 @@
         "group": "Диаграмма 3.1: создание счёта",
         "file": "test_create_invoice.py",
         "outcome": "passed",
-        "duration": 1.05,
+        "duration": 0.85,
         "error": null,
         "screenshots": [
           {
             "file": "screenshots/test_tc07_api_key_switch_protects_invoice_creation-1.png",
             "caption": "Итоговое состояние страницы"
           }
-        ]
+        ],
+        "video": null
       },
       {
         "id": "TC-08",
@@ -202,38 +220,48 @@
         "group": "Диаграммы 3.2 и 3.3: успешная оплата",
         "file": "test_payment_flow.py",
         "outcome": "passed",
-        "duration": 6.45,
+        "duration": 13.63,
         "error": null,
         "screenshots": [
           {
             "file": "screenshots/test_tc08_full_purchase_flow_from_shop-1.png",
-            "caption": "Кофейня: в корзине Латте ×2 и Круассан, итого 0.0014 ETH"
+            "caption": "Кофейня: в корзине Латте ×2 и Круассан, итого 0.0014 ETH",
+            "t": 0.14
           },
           {
             "file": "screenshots/test_tc08_full_purchase_flow_from_shop-2.png",
-            "caption": "Магазин создал счёт в CryptoPay: страница оплаты, статус «Ожидает оплаты»"
+            "caption": "Магазин создал счёт в CryptoPay: страница оплаты, статус «Ожидает оплаты»",
+            "t": 1.97
           },
           {
             "file": "screenshots/test_tc08_full_purchase_flow_from_shop-3.png",
-            "caption": "Кошелёк подключён, кнопка «Оплатить 0.0014 ETH»"
+            "caption": "Кошелёк подключён, кнопка «Оплатить 0.0014 ETH»",
+            "t": 3.72
           },
           {
             "file": "screenshots/test_tc08_full_purchase_flow_from_shop-4.png",
-            "caption": "Сервер проверил транзакцию в блокчейне: «Подтверждается», 1 из 2"
+            "caption": "Сервер проверил транзакцию в блокчейне: «Подтверждается», 1 из 2",
+            "t": 5.47
           },
           {
             "file": "screenshots/test_tc08_full_purchase_flow_from_shop-5.png",
-            "caption": "Набрано 2 подтверждения: счёт «Оплачен»"
+            "caption": "Набрано 2 подтверждения: счёт «Оплачен»",
+            "t": 9.48
           },
           {
             "file": "screenshots/test_tc08_full_purchase_flow_from_shop-6.png",
-            "caption": "Хронология платежа: все шаги диаграммы последовательности с точным временем"
+            "caption": "Хронология платежа: все шаги диаграммы последовательности с точным временем",
+            "t": 10.79
           },
           {
             "file": "screenshots/test_tc08_full_purchase_flow_from_shop-7.png",
-            "caption": "Магазин получил вебхук invoice.paid с верной подписью HMAC: заказ «Оплачен»"
+            "caption": "Магазин получил вебхук invoice.paid с верной подписью HMAC: заказ «Оплачен»",
+            "t": 12.35
           }
-        ]
+        ],
+        "video": {
+          "file": "video/test_tc08_full_purchase_flow_from_shop.mp4"
+        }
       },
       {
         "id": "TC-09",
@@ -243,14 +271,15 @@
         "group": "Диаграммы 3.2 и 3.3: успешная оплата",
         "file": "test_payment_flow.py",
         "outcome": "passed",
-        "duration": 5.82,
+        "duration": 5.58,
         "error": null,
         "screenshots": [
           {
             "file": "screenshots/test_tc09_invoice_from_dashboard_paid_and_status_visible_to_merchant-1.png",
             "caption": "Итоговое состояние страницы"
           }
-        ]
+        ],
+        "video": null
       },
       {
         "id": "TC-10",
@@ -260,14 +289,15 @@
         "group": "Диаграммы 3.2 и 3.3: успешная оплата",
         "file": "test_payment_flow.py",
         "outcome": "passed",
-        "duration": 5.09,
+        "duration": 5.11,
         "error": null,
         "screenshots": [
           {
             "file": "screenshots/test_tc10_wallet_on_wrong_network_is_switched_to_sepolia-1.png",
             "caption": "Итоговое состояние страницы"
           }
-        ]
+        ],
+        "video": null
       },
       {
         "id": "TC-11",
@@ -277,14 +307,15 @@
         "group": "Диаграммы 3.2 и 3.3: успешная оплата",
         "file": "test_payment_flow.py",
         "outcome": "passed",
-        "duration": 0.64,
+        "duration": 0.65,
         "error": null,
         "screenshots": [
           {
             "file": "screenshots/test_tc11_try_payment_button_on_home_creates_demo_invoice-1.png",
             "caption": "Итоговое состояние страницы"
           }
-        ]
+        ],
+        "video": null
       },
       {
         "id": "TC-12",
@@ -301,7 +332,8 @@
             "file": "screenshots/test_tc12_no_metamask_installed-1.png",
             "caption": "Итоговое состояние страницы"
           }
-        ]
+        ],
+        "video": null
       },
       {
         "id": "TC-13",
@@ -311,14 +343,15 @@
         "group": "Альтернативные ветки диаграмм 3.2 и 3.3",
         "file": "test_payment_errors.py",
         "outcome": "passed",
-        "duration": 0.55,
+        "duration": 0.82,
         "error": null,
         "screenshots": [
           {
             "file": "screenshots/test_tc13_buyer_rejects_wallet_connection-1.png",
             "caption": "Итоговое состояние страницы"
           }
-        ]
+        ],
+        "video": null
       },
       {
         "id": "TC-14",
@@ -328,14 +361,15 @@
         "group": "Альтернативные ветки диаграмм 3.2 и 3.3",
         "file": "test_payment_errors.py",
         "outcome": "passed",
-        "duration": 1.05,
+        "duration": 0.99,
         "error": null,
         "screenshots": [
           {
             "file": "screenshots/test_tc14_buyer_rejects_payment-1.png",
             "caption": "Итоговое состояние страницы"
           }
-        ]
+        ],
+        "video": null
       },
       {
         "id": "TC-15",
@@ -352,7 +386,8 @@
             "file": "screenshots/test_tc15_underpayment_is_rejected-1.png",
             "caption": "Итоговое состояние страницы"
           }
-        ]
+        ],
+        "video": null
       },
       {
         "id": "TC-16",
@@ -362,14 +397,15 @@
         "group": "Альтернативные ветки диаграмм 3.2 и 3.3",
         "file": "test_payment_errors.py",
         "outcome": "passed",
-        "duration": 2.18,
+        "duration": 1.93,
         "error": null,
         "screenshots": [
           {
             "file": "screenshots/test_tc16_same_transaction_cannot_pay_two_invoices-1.png",
             "caption": "Итоговое состояние страницы"
           }
-        ]
+        ],
+        "video": null
       },
       {
         "id": "TC-17",
@@ -379,7 +415,7 @@
         "group": "Альтернативные ветки диаграмм 3.2 и 3.3",
         "file": "test_payment_errors.py",
         "outcome": "passed",
-        "duration": 1.97,
+        "duration": 1.98,
         "error": null,
         "screenshots": [
           {
@@ -390,7 +426,8 @@
             "file": "screenshots/test_tc17_reverted_transaction_fails_invoice_and_order-2.png",
             "caption": "Магазин получил вебхук invoice.failed: заказ «Ошибка оплаты»"
           }
-        ]
+        ],
+        "video": null
       },
       {
         "id": "TC-18",
@@ -400,7 +437,7 @@
         "group": "Альтернативные ветки диаграмм 3.2 и 3.3",
         "file": "test_payment_errors.py",
         "outcome": "passed",
-        "duration": 4.51,
+        "duration": 4.69,
         "error": null,
         "screenshots": [
           {
@@ -411,7 +448,8 @@
             "file": "screenshots/test_tc18_expired_invoice_cannot_be_paid-2.png",
             "caption": "Магазин получил вебхук invoice.expired: заказ «Истёк»"
           }
-        ]
+        ],
+        "video": null
       }
     ]
   }

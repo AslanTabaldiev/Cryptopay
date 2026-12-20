@@ -1,6 +1,6 @@
 # 4. Диаграмма классов
 
-Бэкенд — это 11 файлов в одной папке `backend/app/`. Каждый файл отвечает за одну часть системы:
+Бэкенд — это 12 файлов в одной папке `backend/app/`. Каждый файл отвечает за одну часть системы:
 
 | Файл | Что внутри |
 |---|---|
@@ -15,6 +15,7 @@
 | `config.py` | Настройки из переменных окружения |
 | `shop.py` | Демо-магазин «Кофейня» `DemoShop` — пример клиента шлюза |
 | `simulator.py` | Тестовый режим для E2E: `SimulatedBlockchain` и `SimulatedClock` (только при `CHAIN_MODE=simulated`) |
+| `test_runs.py` | Кнопка «Запустить тесты» на странице /tests: адаптер `GitHubActions` к API GitHub и сервис `TestRuns` (статус прогона, запуск, защита от частых запусков) |
 
 ```mermaid
 classDiagram
@@ -209,6 +210,8 @@ flowchart LR
     main -->|выбирает реализации| notifications
     main -->|тестовый режим| simulator[simulator.py]
     simulator -. реализует .-> blockchain
+    main --> test_runs[test_runs.py]
+    test_runs -->|REST API| github((GitHub Actions))
 ```
 
 `payments.py` работает только с интерфейсами (`BlockchainGateway`,

@@ -35,6 +35,8 @@ from app.shop import DemoShop, ShopRepository, SqlShopRepository
 from app.shop import router as shop_router
 from app.simulator import SimulatedBlockchain, SimulatedClock
 from app.simulator import router as simulator_router
+from app.test_runs import GitHubActions, TestRuns
+from app.test_runs import router as test_runs_router
 from app.watcher import PaymentWatcher
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -54,12 +56,13 @@ class Services:
     shop: DemoShop
     chain: BlockchainGateway
     clock: Callable[[], datetime]
+    test_runs: TestRuns
 
     @classmethod
     def build(cls, settings: Settings, *, repo: InvoiceRepository | None = None,
               chain: BlockchainGateway | None = None, notifier: PaymentNotifier | None = None,
               timeline: TimelineRepository | None = None, shop_orders: ShopRepository | None = None,
-              clock: Callable[[], datetime] | None = None) -> "Services":
+              clock: Callable[[], datetime] | None = None, github: GitHubActions | None = None) -> "Services":
         engine = make_engine(settings.database_url) if None in (repo, timeline, shop_orders) else None
         repo = repo or SqlInvoiceRepository(engine)
         timeline = timeline or SqlTimelineRepository(engine)
@@ -92,7 +95,10 @@ class Services:
         watcher = PaymentWatcher(invoices, payments, settings.poll_interval_seconds)
         guard = ApiKeyGuard(settings.api_key, settings.api_key_required)
         shop = DemoShop(shop_orders, invoices, settings.webhook_secret, clock=clock)
-        return cls(settings, invoices, payments, watcher, guard, timeline, shop, chain, clock)
+        if github is None and settings.github_repo:
+            github = GitHubActions(settings.github_repo, settings.github_token)
+        test_runs = TestRuns(github, settings.test_run_cooldown_minutes)
+        return cls(settings, invoices, payments, watcher, guard, timeline, shop, chain, clock, test_runs)
 
 
 # Какой HTTP-код вернуть для какой ошибки (проверяются по порядку).
@@ -146,6 +152,7 @@ def create_app(services: Services | None = None) -> FastAPI:
 
     app.include_router(router)
     app.include_router(shop_router)
+    app.include_router(test_runs_router)
     if services.settings.simulated:
         logging.getLogger("cryptopay").warning("ТЕСТОВЫЙ РЕЖИМ: симулятор блокчейна вместо %s",
                                                services.settings.network_name)
