@@ -1,0 +1,456 @@
+{
+  "generated_at": "21.12.2026 06:40",
+  "generated_at_iso": "2026-12-21T06:40:16+00:00",
+  "run": {
+    "where": "GitHub Actions",
+    "trigger": "кнопка на сайте",
+    "number": 2,
+    "url": "https://github.com/AslanTabaldiev/Cryptopay/actions/runs/50744514967",
+    "commit": "7a0f04a"
+  },
+  "backend": {
+    "total": 58,
+    "failed": 0,
+    "skipped": 0,
+    "passed": 58,
+    "duration": 1.34
+  },
+  "e2e": {
+    "total": 21,
+    "passed": 20,
+    "failed": 1,
+    "skipped": 0,
+    "duration": 95.1,
+    "environment": {
+      "browser": "Chrome 159.0.8154.58 (headless)",
+      "os": "Linux 7.0.0-1024-azure",
+      "python": "3.12.16",
+      "base_url": "локальный сервер, CHAIN_MODE=simulated"
+    },
+    "tests": [
+      {
+        "id": "TC-01",
+        "title": "Главная открывается, из меню можно перейти в Кофейню и Кабинет",
+        "name": "test_tc01_home_page_and_navigation",
+        "param": null,
+        "group": "Smoke-тесты: сайт, навигация, страницы ошибок и отчёт",
+        "file": "test_smoke.py",
+        "outcome": "passed",
+        "duration": 0.52,
+        "error": null,
+        "screenshots": [
+          {
+            "file": "screenshots/test_tc01_home_page_and_navigation-1.png",
+            "caption": "Итоговое состояние страницы"
+          }
+        ],
+        "video": null
+      },
+      {
+        "id": "TC-02",
+        "title": "Каталог Кофейни загружен; корзина пересчитывает сумму; пустую корзину оплатить нельзя",
+        "name": "test_tc02_shop_cart_calculates_total",
+        "param": null,
+        "group": "Smoke-тесты: сайт, навигация, страницы ошибок и отчёт",
+        "file": "test_smoke.py",
+        "outcome": "passed",
+        "duration": 0.41,
+        "error": null,
+        "screenshots": [
+          {
+            "file": "screenshots/test_tc02_shop_cart_calculates_total-1.png",
+            "caption": "Итоговое состояние страницы"
+          }
+        ],
+        "video": null
+      },
+      {
+        "id": "TC-03",
+        "title": "Ссылка на несуществующий счёт → «Счёт недоступен», а не белый экран",
+        "name": "test_tc03_unknown_invoice_shows_friendly_error",
+        "param": null,
+        "group": "Smoke-тесты: сайт, навигация, страницы ошибок и отчёт",
+        "file": "test_smoke.py",
+        "outcome": "passed",
+        "duration": 0.16,
+        "error": null,
+        "screenshots": [
+          {
+            "file": "screenshots/test_tc03_unknown_invoice_shows_friendly_error-1.png",
+            "caption": "Итоговое состояние страницы"
+          }
+        ],
+        "video": null
+      },
+      {
+        "id": "TC-04",
+        "title": "Неизвестный адрес → страница «Страница не найдена» с кнопкой на главную",
+        "name": "test_tc04_unknown_route_shows_404_page",
+        "param": null,
+        "group": "Smoke-тесты: сайт, навигация, страницы ошибок и отчёт",
+        "file": "test_smoke.py",
+        "outcome": "passed",
+        "duration": 0.28,
+        "error": null,
+        "screenshots": [
+          {
+            "file": "screenshots/test_tc04_unknown_route_shows_404_page-1.png",
+            "caption": "Итоговое состояние страницы"
+          }
+        ],
+        "video": null
+      },
+      {
+        "id": "TC-19",
+        "title": "Страница «Тесты» показывает результаты прогона, главный сценарий (видео и шаги) и список тест-кейсов",
+        "name": "test_tc19_test_report_page",
+        "param": null,
+        "group": "Smoke-тесты: сайт, навигация, страницы ошибок и отчёт",
+        "file": "test_smoke.py",
+        "outcome": "passed",
+        "duration": 0.79,
+        "error": null,
+        "screenshots": [
+          {
+            "file": "screenshots/test_tc19_test_report_page-1.png",
+            "caption": "Итоговое состояние страницы"
+          }
+        ],
+        "video": null
+      },
+      {
+        "id": "TC-05",
+        "title": "Счёт создаётся, появляется в списке со статусом «Ожидает оплаты», ссылка ведёт на оплату",
+        "name": "test_tc05_merchant_creates_invoice_and_gets_payment_link",
+        "param": null,
+        "group": "Диаграмма 3.1: создание счёта",
+        "file": "test_create_invoice.py",
+        "outcome": "passed",
+        "duration": 1.73,
+        "error": null,
+        "screenshots": [
+          {
+            "file": "screenshots/test_tc05_merchant_creates_invoice_and_gets_payment_link-1.png",
+            "caption": "Кабинет: счёт создан и появился в списке со статусом «Ожидает оплаты»"
+          },
+          {
+            "file": "screenshots/test_tc05_merchant_creates_invoice_and_gets_payment_link-2.png",
+            "caption": "Ссылка ведёт на страницу оплаты с суммой и описанием счёта"
+          }
+        ],
+        "video": null
+      },
+      {
+        "id": "TC-06",
+        "title": "Неверная сумма → понятная ошибка на русском, счёт не создаётся",
+        "name": "test_tc06_invalid_amount_is_rejected[0-\\u0421\\u0443\\u043c\\u043c\\u0430: \\u0434\\u043e\\u043b\\u0436\\u043d\\u043e \\u0431\\u044b\\u0442\\u044c \\u0431\\u043e\\u043b\\u044c\\u0448\\u0435 0]",
+        "param": "ввод: 0",
+        "group": "Диаграмма 3.1: создание счёта",
+        "file": "test_create_invoice.py",
+        "outcome": "passed",
+        "duration": 0.76,
+        "error": null,
+        "screenshots": [
+          {
+            "file": "screenshots/test_tc06_invalid_amount_is_rejected-0-1.png",
+            "caption": "Итоговое состояние страницы"
+          }
+        ],
+        "video": null
+      },
+      {
+        "id": "TC-06",
+        "title": "Неверная сумма → понятная ошибка на русском, счёт не создаётся",
+        "name": "test_tc06_invalid_amount_is_rejected[abc-\\u0421\\u0443\\u043c\\u043c\\u0430: \\u0434\\u043e\\u043b\\u0436\\u043d\\u043e \\u0431\\u044b\\u0442\\u044c \\u0447\\u0438\\u0441\\u043b\\u043e\\u043c]",
+        "param": "ввод: abc",
+        "group": "Диаграмма 3.1: создание счёта",
+        "file": "test_create_invoice.py",
+        "outcome": "passed",
+        "duration": 0.76,
+        "error": null,
+        "screenshots": [
+          {
+            "file": "screenshots/test_tc06_invalid_amount_is_rejected-abc-1.png",
+            "caption": "Итоговое состояние страницы"
+          }
+        ],
+        "video": null
+      },
+      {
+        "id": "TC-06",
+        "title": "Неверная сумма → понятная ошибка на русском, счёт не создаётся",
+        "name": "test_tc06_invalid_amount_is_rejected[5000-\\u0421\\u0443\\u043c\\u043c\\u0430: \\u0434\\u043e\\u043b\\u0436\\u043d\\u043e \\u0431\\u044b\\u0442\\u044c \\u043d\\u0435 \\u0431\\u043e\\u043b\\u044c\\u0448\\u0435 1000]",
+        "param": "ввод: 5000",
+        "group": "Диаграмма 3.1: создание счёта",
+        "file": "test_create_invoice.py",
+        "outcome": "passed",
+        "duration": 0.56,
+        "error": null,
+        "screenshots": [
+          {
+            "file": "screenshots/test_tc06_invalid_amount_is_rejected-5000-1.png",
+            "caption": "Итоговое состояние страницы"
+          }
+        ],
+        "video": null
+      },
+      {
+        "id": "TC-07",
+        "title": "При включённой проверке ключа: без ключа форма скрыта, неверный ключ → ошибка, верный ключ → можно создать счёт. API без ключа отвечает 401",
+        "name": "test_tc07_api_key_switch_protects_invoice_creation",
+        "param": null,
+        "group": "Диаграмма 3.1: создание счёта",
+        "file": "test_create_invoice.py",
+        "outcome": "passed",
+        "duration": 1.25,
+        "error": null,
+        "screenshots": [
+          {
+            "file": "screenshots/test_tc07_api_key_switch_protects_invoice_creation-1.png",
+            "caption": "Итоговое состояние страницы"
+          }
+        ],
+        "video": null
+      },
+      {
+        "id": "TC-08",
+        "title": "Главный сценарий: корзина → счёт → оплата → подтверждения → вебхук → заказ оплачен",
+        "name": "test_tc08_full_purchase_flow_from_shop",
+        "param": null,
+        "group": "Диаграммы 3.2 и 3.3: успешная оплата",
+        "file": "test_payment_flow.py",
+        "outcome": "passed",
+        "duration": 13.84,
+        "error": null,
+        "screenshots": [
+          {
+            "file": "screenshots/test_tc08_full_purchase_flow_from_shop-1.png",
+            "caption": "Кофейня: в корзине Латте ×2 и Круассан, итого 0.0014 ETH",
+            "t": 0.36
+          },
+          {
+            "file": "screenshots/test_tc08_full_purchase_flow_from_shop-2.png",
+            "caption": "Магазин создал счёт в CryptoPay: страница оплаты, статус «Ожидает оплаты»",
+            "t": 2.19
+          },
+          {
+            "file": "screenshots/test_tc08_full_purchase_flow_from_shop-3.png",
+            "caption": "Кошелёк подключён, кнопка «Оплатить 0.0014 ETH»",
+            "t": 3.94
+          },
+          {
+            "file": "screenshots/test_tc08_full_purchase_flow_from_shop-4.png",
+            "caption": "Сервер проверил транзакцию в блокчейне: «Подтверждается», 1 из 2",
+            "t": 5.71
+          },
+          {
+            "file": "screenshots/test_tc08_full_purchase_flow_from_shop-5.png",
+            "caption": "Набрано 2 подтверждения: счёт «Оплачен»",
+            "t": 9.74
+          },
+          {
+            "file": "screenshots/test_tc08_full_purchase_flow_from_shop-6.png",
+            "caption": "Хронология платежа: все шаги диаграммы последовательности с точным временем",
+            "t": 11.06
+          },
+          {
+            "file": "screenshots/test_tc08_full_purchase_flow_from_shop-7.png",
+            "caption": "Магазин получил вебхук invoice.paid с верной подписью HMAC: заказ «Оплачен»",
+            "t": 12.5
+          }
+        ],
+        "video": {
+          "file": "video/test_tc08_full_purchase_flow_from_shop.mp4"
+        }
+      },
+      {
+        "id": "TC-09",
+        "title": "Счёт из кабинета оплачен по ссылке; продавец видит «Оплачен» в списке счетов",
+        "name": "test_tc09_invoice_from_dashboard_paid_and_status_visible_to_merchant",
+        "param": null,
+        "group": "Диаграммы 3.2 и 3.3: успешная оплата",
+        "file": "test_payment_flow.py",
+        "outcome": "passed",
+        "duration": 6.21,
+        "error": null,
+        "screenshots": [
+          {
+            "file": "screenshots/test_tc09_invoice_from_dashboard_paid_and_status_visible_to_merchant-1.png",
+            "caption": "Итоговое состояние страницы"
+          }
+        ],
+        "video": null
+      },
+      {
+        "id": "TC-10",
+        "title": "Кошелёк в сети Ethereum Mainnet → сайт сам переключает его на Sepolia и платёж проходит",
+        "name": "test_tc10_wallet_on_wrong_network_is_switched_to_sepolia",
+        "param": null,
+        "group": "Диаграммы 3.2 и 3.3: успешная оплата",
+        "file": "test_payment_flow.py",
+        "outcome": "failed",
+        "duration": 30.84,
+        "error": "AssertionError: Ожидали «Подтверждается» в .pay-card .pill, а на странице: ['Оплачен']",
+        "screenshots": [
+          {
+            "file": "screenshots/test_tc10_wallet_on_wrong_network_is_switched_to_sepolia-1.png",
+            "caption": "Ошибка: состояние страницы при падении"
+          }
+        ],
+        "video": null
+      },
+      {
+        "id": "TC-11",
+        "title": "«Попробовать оплату» на главной создаёт демо-счёт на 0.001 ETH и открывает оплату",
+        "name": "test_tc11_try_payment_button_on_home_creates_demo_invoice",
+        "param": null,
+        "group": "Диаграммы 3.2 и 3.3: успешная оплата",
+        "file": "test_payment_flow.py",
+        "outcome": "passed",
+        "duration": 0.78,
+        "error": null,
+        "screenshots": [
+          {
+            "file": "screenshots/test_tc11_try_payment_button_on_home_creates_demo_invoice-1.png",
+            "caption": "Итоговое состояние страницы"
+          }
+        ],
+        "video": null
+      },
+      {
+        "id": "TC-12",
+        "title": "В браузере нет MetaMask → ссылка «Установить MetaMask» и подсказка, кнопки оплаты нет",
+        "name": "test_tc12_no_metamask_installed",
+        "param": null,
+        "group": "Альтернативные ветки диаграмм 3.2 и 3.3",
+        "file": "test_payment_errors.py",
+        "outcome": "passed",
+        "duration": 0.44,
+        "error": null,
+        "screenshots": [
+          {
+            "file": "screenshots/test_tc12_no_metamask_installed-1.png",
+            "caption": "Итоговое состояние страницы"
+          }
+        ],
+        "video": null
+      },
+      {
+        "id": "TC-13",
+        "title": "Покупатель нажал «Отмена» при подключении кошелька → сообщение, можно попробовать снова",
+        "name": "test_tc13_buyer_rejects_wallet_connection",
+        "param": null,
+        "group": "Альтернативные ветки диаграмм 3.2 и 3.3",
+        "file": "test_payment_errors.py",
+        "outcome": "passed",
+        "duration": 0.86,
+        "error": null,
+        "screenshots": [
+          {
+            "file": "screenshots/test_tc13_buyer_rejects_wallet_connection-1.png",
+            "caption": "Итоговое состояние страницы"
+          }
+        ],
+        "video": null
+      },
+      {
+        "id": "TC-14",
+        "title": "Покупатель отклонил перевод в кошельке → счёт остаётся «Ожидает оплаты», на сервер ничего не ушло",
+        "name": "test_tc14_buyer_rejects_payment",
+        "param": null,
+        "group": "Альтернативные ветки диаграмм 3.2 и 3.3",
+        "file": "test_payment_errors.py",
+        "outcome": "passed",
+        "duration": 1.14,
+        "error": null,
+        "screenshots": [
+          {
+            "file": "screenshots/test_tc14_buyer_rejects_payment-1.png",
+            "caption": "Итоговое состояние страницы"
+          }
+        ],
+        "video": null
+      },
+      {
+        "id": "TC-15",
+        "title": "Отправлено меньше, чем в счёте → сервер отклоняет транзакцию с причиной, счёт не оплачен",
+        "name": "test_tc15_underpayment_is_rejected",
+        "param": null,
+        "group": "Альтернативные ветки диаграмм 3.2 и 3.3",
+        "file": "test_payment_errors.py",
+        "outcome": "passed",
+        "duration": 1.46,
+        "error": null,
+        "screenshots": [
+          {
+            "file": "screenshots/test_tc15_underpayment_is_rejected-1.png",
+            "caption": "Итоговое состояние страницы"
+          }
+        ],
+        "video": null
+      },
+      {
+        "id": "TC-16",
+        "title": "Защита от повторного использования: хэш оплаченного счёта не принимается для другого (409)",
+        "name": "test_tc16_same_transaction_cannot_pay_two_invoices",
+        "param": null,
+        "group": "Альтернативные ветки диаграмм 3.2 и 3.3",
+        "file": "test_payment_errors.py",
+        "outcome": "passed",
+        "duration": 2.48,
+        "error": null,
+        "screenshots": [
+          {
+            "file": "screenshots/test_tc16_same_transaction_cannot_pay_two_invoices-1.png",
+            "caption": "Итоговое состояние страницы"
+          }
+        ],
+        "video": null
+      },
+      {
+        "id": "TC-17",
+        "title": "Сеть отклонила транзакцию (reverted) → «Ошибка», магазин получает invoice.failed",
+        "name": "test_tc17_reverted_transaction_fails_invoice_and_order",
+        "param": null,
+        "group": "Альтернативные ветки диаграмм 3.2 и 3.3",
+        "file": "test_payment_errors.py",
+        "outcome": "passed",
+        "duration": 2.14,
+        "error": null,
+        "screenshots": [
+          {
+            "file": "screenshots/test_tc17_reverted_transaction_fails_invoice_and_order-1.png",
+            "caption": "Сеть отклонила транзакцию: счёт «Ошибка» с причиной"
+          },
+          {
+            "file": "screenshots/test_tc17_reverted_transaction_fails_invoice_and_order-2.png",
+            "caption": "Магазин получил вебхук invoice.failed: заказ «Ошибка оплаты»"
+          }
+        ],
+        "video": null
+      },
+      {
+        "id": "TC-18",
+        "title": "Счёт не оплачен вовремя → «Истёк», оплатить нельзя, магазин получает invoice.expired",
+        "name": "test_tc18_expired_invoice_cannot_be_paid",
+        "param": null,
+        "group": "Альтернативные ветки диаграмм 3.2 и 3.3",
+        "file": "test_payment_errors.py",
+        "outcome": "passed",
+        "duration": 4.52,
+        "error": null,
+        "screenshots": [
+          {
+            "file": "screenshots/test_tc18_expired_invoice_cannot_be_paid-1.png",
+            "caption": "Часы сервера сдвинуты на 16 минут: счёт «Истёк», оплатить нельзя"
+          },
+          {
+            "file": "screenshots/test_tc18_expired_invoice_cannot_be_paid-2.png",
+            "caption": "Магазин получил вебхук invoice.expired: заказ «Истёк»"
+          }
+        ],
+        "video": null
+      }
+    ]
+  }
+}
