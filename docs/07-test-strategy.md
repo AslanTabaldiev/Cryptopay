@@ -99,7 +99,7 @@ flowchart LR
 
 | Параметр | Значение |
 |---|---|
-| Браузер | Google Chrome (headless), окно 1280×1000; `E2E_HEADLESS=0` показывает окно |
+| Браузер | Google Chrome (headless), окно 1280×1000; `E2E_HEADLESS=0` показывает окно, действия замедляются (`E2E_SLOWMO`, по умолчанию 0.8 с) и кнопки подсвечиваются перед нажатием |
 | Драйвер | Selenium 4: Selenium Manager сам скачивает подходящий chromedriver |
 | Сервер | Поднимается тестами на свободном порту: `uvicorn` + собранный сайт `frontend/dist` |
 | База | Новый файл SQLite во временной папке на каждый прогон |
@@ -145,7 +145,7 @@ cd frontend && npm ci && npm run build      # собрать сайт
 cd ../backend && .venv/bin/pip install -r ../e2e/requirements.txt
 cd ../e2e && ../backend/.venv/bin/python -m pytest          # все 21 тест
 ../backend/.venv/bin/python -m pytest -m smoke              # только smoke
-E2E_HEADLESS=0 ../backend/.venv/bin/python -m pytest -k tc08   # посмотреть главный сценарий в окне браузера
+E2E_HEADLESS=0 ../backend/.venv/bin/python -m pytest -k tc08   # посмотреть главный сценарий в окне браузера (с замедлением)
 E2E_BASE_URL=https://cryptopay-lw6t.onrender.com ../backend/.venv/bin/python -m pytest   # smoke против Render
 ```
 

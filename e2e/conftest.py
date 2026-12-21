@@ -1,7 +1,8 @@
 """Фикстуры E2E-тестов: сервер в тестовом режиме, браузер с фейковым кошельком, API-клиент.
 
 E2E_BASE_URL — запуск smoke-тестов против задеплоенного сайта.
-E2E_HEADLESS=0 — показать окно браузера.
+E2E_HEADLESS=0 — показать окно браузера; действия замедляются, чтобы их было видно.
+E2E_SLOWMO — пауза после клика, ввода и перехода в секундах (с окном по умолчанию 0.8, без окна 0).
 E2E_REPORT_DIR — папка для отчёта: результаты (e2e.json), скриншоты шагов и видео тестов с меткой video.
 """
 
@@ -21,6 +22,9 @@ from pathlib import Path
 import httpx
 import pytest
 from selenium import webdriver
+from selenium.common.exceptions import WebDriverException
+from selenium.webdriver.remote.webdriver import WebDriver
+from selenium.webdriver.remote.webelement import WebElement
 
 from recorder import Recorder
 
@@ -33,6 +37,7 @@ FAKE_WALLET_JS = (E2E_DIR / "fake_wallet.js").read_text(encoding="utf-8")
 
 REMOTE_URL = os.environ.get("E2E_BASE_URL", "").rstrip("/")
 HEADLESS = os.environ.get("E2E_HEADLESS", "1") != "0"
+SLOWMO = float(os.environ.get("E2E_SLOWMO") or ("0" if HEADLESS else "0.8"))
 REPORT_DIR = Path(os.environ["E2E_REPORT_DIR"]).resolve() if os.environ.get("E2E_REPORT_DIR") else None
 REPORT: dict = {"tests": [], "environment": {}}
 
@@ -213,8 +218,43 @@ def _reset_api_key_switch(api):
 
 
 # ================================================================ браузер
+def _slow_down(monkeypatch) -> None:
+    """Замедлить клики, ввод и переходы, чтобы в окне браузера было видно каждый шаг."""
+    click, send_keys, get = WebElement.click, WebElement.send_keys, WebDriver.get
+
+    def slow_click(self):
+        try:
+            self.parent.execute_script(
+                "arguments[0].style.outline = '3px solid #f59e0b'; arguments[0].style.outlineOffset = '2px'", self)
+        except WebDriverException:
+            pass
+        time.sleep(SLOWMO / 2)
+        click(self)
+        time.sleep(SLOWMO)
+
+    def slow_send_keys(self, *value):
+        text = "".join(map(str, value))
+        if text and all(ch < "\ue000" for ch in text):  # обычный текст, не служебные клавиши
+            for ch in text:
+                send_keys(self, ch)
+                time.sleep(0.05)
+            time.sleep(SLOWMO / 2)
+        else:
+            send_keys(self, *value)
+
+    def slow_get(self, url):
+        get(self, url)
+        time.sleep(SLOWMO)
+
+    monkeypatch.setattr(WebElement, "click", slow_click)
+    monkeypatch.setattr(WebElement, "send_keys", slow_send_keys)
+    monkeypatch.setattr(WebDriver, "get", slow_get)
+
+
 @pytest.fixture
-def driver(request, base_url):
+def driver(request, base_url, monkeypatch):
+    if SLOWMO > 0:
+        _slow_down(monkeypatch)
     options = webdriver.ChromeOptions()
     if HEADLESS:
         options.add_argument("--headless=new")

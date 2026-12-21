@@ -132,9 +132,11 @@ cd backend && .venv/bin/python -m pytest -q
 cd frontend && npm run build                                   # тесты используют собранный сайт
 cd ../backend && .venv/bin/pip install -r ../e2e/requirements.txt
 cd ../e2e && ../backend/.venv/bin/python -m pytest             # 21 тест, ≈ 40 секунд
-E2E_HEADLESS=0 ../backend/.venv/bin/python -m pytest -k tc08   # смотреть главный сценарий в окне
+E2E_HEADLESS=0 ../backend/.venv/bin/python -m pytest -k tc08   # смотреть главный сценарий в окне (с замедлением)
 E2E_BASE_URL=https://cryptopay-lw6t.onrender.com ../backend/.venv/bin/python -m pytest   # smoke против Render
 ```
+
+В окне браузера каждый клик, ввод и переход идёт с паузой 0.8 с, а кнопка перед нажатием подсвечивается. Паузу можно поменять: `E2E_SLOWMO=1.5` (секунды), `E2E_SLOWMO=0` отключает замедление.
 
 При падении скриншот и лог сервера сохраняются в `e2e/artifacts/`.
 
